@@ -23,7 +23,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@better-auth/passkey": "^1.7.26",
+    "@better-auth/passkey": "^1.7.29",
     "@hono/zod-validator": "^0.9.1",
     "@pinwren/ai": "workspace:*",
     "@pinwren/core": "workspace:*",
@@ -31,12 +31,12 @@
     "@pinwren/mcp": "workspace:*",
     "@pinwren/sdk": "workspace:*",
     "aws4fetch": "^1.0.20",
-    "better-auth": "^1.7.26",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.19",
-    "nodemailer": "^10.6.0",
-    "pg-boss": "^12.38.2",
-    "postgres": "^4.1.1",
+    "hono": "^4.13.23",
+    "nodemailer": "^10.6.3",
+    "pg-boss": "^12.40.1",
+    "postgres": "^4.2.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
