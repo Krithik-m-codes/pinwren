@@ -18,7 +18,7 @@ import {
   type WidgetConfig,
 } from "./config";
 import { diagnosticsSummary, performanceTiming, snapshotDiagnostics } from "./diagnostics";
-import { adoptStyle, h, ICONS, icon, trapFocus } from "./dom";
+import { adoptStyle, h, ICONS, icon, keyTarget, trapFocus } from "./dom";
 import type { Editor, EditorModule } from "./editor";
 import { environment, errText, uuid } from "./env";
 import type { FieldSet, FieldsModule } from "./fields";
@@ -38,7 +38,7 @@ import type { RecordingPayload, RecordModule } from "./record";
 import type { ShotsModule } from "./shots";
 import { COLORS, type Shape, type Size, sanitizeShapes, type Tool } from "./shapes";
 import type { Identity } from "./store";
-import { ago } from "./ui";
+import { ago, isFormField } from "./ui";
 
 /**
  * `data-release` on the widget's script tag is the site's version: reports carry it as `metadata.release` so
@@ -595,15 +595,15 @@ export class BugReport {
       document,
       "keydown",
       (e: KeyboardEvent) => {
-        const first = e.composedPath()[0];
-        const el = first instanceof Element ? first : null;
+        if (this.picker || e.defaultPrevented || e.isComposing || modal.hidden) return;
+        const el = keyTarget(ctx.root, e);
         // The text-label input handles its own Enter/Esc (commit/cancel the label).
-        if (this.picker || e.defaultPrevented || modal.hidden || el?.classList.contains("ed-text")) return;
+        if (el?.classList.contains("ed-text")) return;
         if (e.key === "Escape") {
           this.close();
           return;
         }
-        if (!this.editor || el?.closest("input, textarea, [contenteditable]") || e.repeat) return;
+        if (!this.editor || isFormField(el) || e.repeat) return;
         if (this.editor.key(e)) {
           e.preventDefault();
           e.stopPropagation();

@@ -5,7 +5,7 @@
 export { loadChunk, preload } from "./chunks";
 export { DEFAULT_CONFIG, mergeMetadata, readableOn } from "./config";
 export { diagnosticsSummary, performanceTiming, snapshotDiagnostics } from "./diagnostics";
-export { adoptStyle, focused, guard, h, ICONS, icon, trapFocus } from "./dom";
+export { adoptStyle, focused, guard, h, ICONS, icon, keyTarget, trapFocus } from "./dom";
 export { environment, errText, uuid } from "./env";
 export { consentBlock, identityFields } from "./form";
 export { addEnglish, locale, t, tn } from "./i18n";
@@ -13,4 +13,4 @@ export { idbKV } from "./idb";
 export { Picker } from "./picker";
 export { isRetryable } from "./queue";
 export { store } from "./store";
-export { ago, avatar, colorFor, isClosed, KIND_LIST, kindOf, shortName, tag } from "./ui";
+export { ago, avatar, colorFor, isClosed, isFormField, KIND_LIST, kindOf, shortName, tag } from "./ui";

@@ -196,14 +196,19 @@ export function ago(iso: string, now = Date.now()): string {
   return new Date(ms).toLocaleDateString();
 }
 
+export function isFormField(el: Element | null): boolean {
+  return (
+    !!el &&
+    ((el as HTMLElement).isContentEditable ||
+      !!el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))
+  );
+}
+
 /** Targets where a shortcut or right-click belongs to the page, not to us. */
 export function isEditable(t: EventTarget | null): boolean {
   const el = t as Element | null;
   if (!el || typeof el.closest !== "function") return false;
-  return (
-    (el as HTMLElement).isContentEditable ||
-    !!el.closest('input, textarea, select, a[href], [contenteditable]:not([contenteditable="false"])')
-  );
+  return isFormField(el) || !!el.closest("a[href]");
 }
 
 export const avatar = (name: string | null | undefined) =>

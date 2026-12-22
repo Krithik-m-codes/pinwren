@@ -1,6 +1,7 @@
-import { h } from "./dom";
+import { h, keyTarget } from "./dom";
 import { t } from "./i18n";
 import { type Box, boxFrom, regionAnchor } from "./region";
+import { isFormField } from "./ui";
 
 // Comment mode (blueprint 05 §4 "picking"): a transparent shield over the page catches the pointer so a
 // press-drag never selects page text or triggers page handlers. Click = point pin, drag = region,
@@ -282,14 +283,10 @@ export class Picker {
       this.hover(this.last.x, this.last.y, e.type === "keydown");
       return;
     }
-    if (e.type !== "keydown") return;
-    if (
-      !this.elementOnly &&
-      !e.ctrlKey &&
-      !e.metaKey &&
-      !e.altKey &&
-      !(e.target as Element).closest("input,textarea,select,[contenteditable]")
-    ) {
+    if (e.type !== "keydown" || e.isComposing) return;
+    const target = keyTarget(this.shield, e);
+    if (e.key !== "Escape" && isFormField(target)) return;
+    if (!this.elementOnly && !e.ctrlKey && !e.metaKey && !e.altKey) {
       if (e.key === "e" || e.key === "E") {
         e.preventDefault();
         this.setMode("element");
@@ -327,12 +324,7 @@ export class Picker {
         this.show(document.querySelector("main, [role=main]") ?? document.body.firstElementChild);
       return;
     }
-    if (
-      e.key === "Enter" &&
-      c &&
-      !(e.composedPath()[0] instanceof HTMLButtonElement) &&
-      this.mode === "element"
-    ) {
+    if (e.key === "Enter" && c && !(target instanceof HTMLButtonElement) && this.mode === "element") {
       e.preventDefault();
       this.pickEl(c);
     }

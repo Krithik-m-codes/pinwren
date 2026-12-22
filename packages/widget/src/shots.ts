@@ -2,7 +2,7 @@
 // opens. The capture itself (SnapDOM, screen share) stays in widget-capture.js; this file is the UI around
 // it: the menu, drag-to-select, the thumbnail grid, the zoomable lightbox and the annotate dialog.
 import { type Attachment, fmtSize } from "./attachments";
-import { adoptStyle, h, icon, trapFocus } from "./dom";
+import { adoptStyle, h, icon, keyTarget, trapFocus } from "./dom";
 import type { Editor } from "./editor";
 import { addEnglish, t } from "./i18n";
 import * as I from "./icons";
@@ -20,6 +20,7 @@ import {
   zoomAt,
 } from "./shot-math";
 import { SHOTS_CSS } from "./shots-styles";
+import { isFormField } from "./ui";
 
 addEnglish(enShots); // this module is part of widget-shots.js, which brings its own English
 
@@ -672,8 +673,7 @@ export async function annotate(
     };
     for (const s of syncs) s();
     const offKeys = grabKeys((e) => {
-      const first = e.composedPath()[0];
-      if (first instanceof Element && first.closest(".ed-text, input, textarea")) return false;
+      if (e.isComposing || isFormField(keyTarget(root, e))) return false;
       if (e.key === "Escape") return (cancel(), true);
       return ed.key(e);
     });

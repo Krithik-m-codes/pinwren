@@ -59,6 +59,14 @@ export function focused(node: Node): Element | null {
   return r.activeElement ?? document.activeElement;
 }
 
+/** Document and window listeners see the host for keys pressed inside our closed shadow root. */
+export function keyTarget(node: Node, event: KeyboardEvent): Element | null {
+  const first = event.composedPath()[0];
+  const root = node.getRootNode();
+  if (root instanceof ShadowRoot && first === root.host) return root.activeElement;
+  return first instanceof Element ? first : null;
+}
+
 /**
  * Keep Tab / Shift+Tab inside `box` while focus is in it (blueprint 05 §9), and return a release function that
  * puts focus back on the first of `openers` still on screen — but only if focus is still inside the box or
