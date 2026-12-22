@@ -14,7 +14,7 @@ import {
   type WidgetConfig,
 } from "./config";
 import { installDiagnostics, snapshotDiagnostics, uninstallDiagnostics } from "./diagnostics";
-import { focused, h, ICONS, icon, trapFocus } from "./dom";
+import { focused, h, ICONS, icon, keyTarget, trapFocus } from "./dom";
 import { hasDraft } from "./drafts";
 import { environment, errText as errOr, uuid } from "./env";
 import { cleanPageUrl } from "./export";
@@ -481,8 +481,7 @@ export class PinwrenWidget {
   }
 
   private onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || !this.ready || this.suppressed) return;
-    const path = e.composedPath();
+    if (e.defaultPrevented || e.isComposing || !this.ready || this.suppressed) return;
     if (e.key === "Escape") {
       if (this.card) this.closeCard();
       else if (this.menu) this.closeMenu();
@@ -493,7 +492,7 @@ export class PinwrenWidget {
     if (!this.cfg.shortcuts || e.ctrlKey || e.metaKey || e.altKey) return;
     // Focus may sit on one of our own buttons (it returns to the launcher when a card closes); shortcuts work
     // there too. Typing in any field — ours or the page's — is never hijacked.
-    if (isEditable(path[0] ?? e.target) || this.modalClose || e.repeat) return;
+    if (isEditable(keyTarget(this.root, e)) || this.modalClose || e.repeat) return;
     const k = e.key.toLowerCase();
     if (k === "c" && this.canComment) {
       e.preventDefault();

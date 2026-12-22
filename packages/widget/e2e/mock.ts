@@ -131,6 +131,7 @@ const json = (route: Route, status: number, body: unknown) =>
 export async function mockApi(
   page: Page,
   opts: {
+    closedShadow?: boolean;
     widget?: WidgetCfg;
     items?: Item[];
     publicRead?: boolean;
@@ -141,15 +142,18 @@ export async function mockApi(
 ): Promise<Mock> {
   const mock: Mock = { items: opts.items ?? [], requests: [], postStatus: null, offline: false };
   const widget = opts.widget ?? {};
-  // Tests need to look inside the widget; Playwright cannot pierce a closed shadow root, so force it open.
-  await page.addInitScript(() => {
+  await page.addInitScript((closed) => {
     // Re-invoked below with the element as `this`.
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const attach = Element.prototype.attachShadow;
     Element.prototype.attachShadow = function (init: ShadowRootInit) {
-      return attach.call(this, { ...init, mode: "open" });
+      // Keep native event retargeting in shortcut tests. Other tests use Playwright locators.
+      const shadow = attach.call(this, closed ? init : { ...init, mode: "open" });
+      if (closed && this.localName === "pinwren-root")
+        Object.defineProperty(window, "testShadow", { value: shadow, configurable: true });
+      return shadow;
     };
-  });
+  }, opts.closedShadow ?? false);
 
   await page.route("**/w/**", async (route) => {
     const req = route.request();
