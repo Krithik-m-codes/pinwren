@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "स्क्रीनशॉट पर समस्या को मार्क करें, फिर हमें बताएँ कि क्या हुआ।",
+  manualMaskIntro: "फ़ील्ड की जानकारी दिखाई देती है। भेजने से पहले “{tool}” से संवेदनशील जानकारी छिपाएँ।",
   titleLabel: "शीर्षक",
   titlePlaceholder: "छोटा शीर्षक (वैकल्पिक)",
   describe: "बग का विवरण दें",

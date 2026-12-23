@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "Markiere das Problem auf dem Screenshot und beschreibe, was passiert ist.",
+  manualMaskIntro: "Feldinhalte sind sichtbar. Decke sensible Bereiche vor dem Senden mit „{tool}“ ab.",
   titleLabel: "Titel",
   titlePlaceholder: "Kurzer Titel (optional)",
   describe: "Fehler beschreiben",

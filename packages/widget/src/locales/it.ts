@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "Segna il problema sullo screenshot, poi raccontaci cosa è successo.",
+  manualMaskIntro: "I campi sono visibili. Usa «{tool}» per coprire i dati sensibili prima di inviare.",
   titleLabel: "Titolo",
   titlePlaceholder: "Titolo breve (facoltativo)",
   describe: "Descrivi il bug",

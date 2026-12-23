@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "Marque o problema na captura de tela e depois conte o que aconteceu.",
+  manualMaskIntro: "Os campos estão visíveis. Use “{tool}” para ocultar dados sensíveis antes de enviar.",
   titleLabel: "Título",
   titlePlaceholder: "Título curto (opcional)",
   describe: "Descreva o bug",

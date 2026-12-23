@@ -54,6 +54,11 @@ read-only, and `open()` does nothing while the [visibility rules](/docs/widget/v
       type: "string",
       description: "npm package only: CSP nonce for the widget.js script it adds (and its chunks).",
     },
+    manualFieldMasking: {
+      type: "boolean",
+      description:
+        "Show ordinary fields in privacy-mode bug reports for manual redaction. Defaults to false. Use only with test data.",
+    },
     allowReplayInPrivacyMode: {
       type: "boolean",
       description: "Keep session replay on in privacy mode (all text is then masked; consent is up to you).",

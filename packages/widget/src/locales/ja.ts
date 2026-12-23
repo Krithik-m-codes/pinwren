@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "スクリーンショット上で問題箇所をマークし、何が起きたかを教えてください。",
+  manualMaskIntro: "入力内容が表示されます。送信前に「{tool}」で機密情報を隠してください。",
   titleLabel: "タイトル",
   titlePlaceholder: "短いタイトル（任意）",
   describe: "バグの内容",

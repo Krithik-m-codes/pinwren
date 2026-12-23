@@ -55,6 +55,8 @@ export type PinwrenOptions = {
   urlPattern?: string | undefined;
   /** Privacy mode turns session replay off; set this to keep it on anyway (you take care of consent). */
   allowReplayInPrivacyMode?: boolean | undefined;
+  /** In bug reports, let reporters hide ordinary fields manually. Explicit and built-in masks still apply. */
+  manualFieldMasking?: boolean | undefined;
   /** Light or dark widget UI; "auto" (the default) follows the visitor's system setting. */
   theme?: "light" | "dark" | "auto" | undefined;
 };

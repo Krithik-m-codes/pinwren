@@ -3,6 +3,7 @@
 export const enReport = {
   // Bug report
   reportIntro: "Mark the problem on the screenshot, then tell us what happened.",
+  manualMaskIntro: "Fields are visible. Use “{tool}” to cover sensitive areas before sending.",
   titleLabel: "Title",
   titlePlaceholder: "Short title (optional)",
   describe: "Describe the bug",

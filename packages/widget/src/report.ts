@@ -68,7 +68,8 @@ export type ReportCtx = {
   assets: string;
   project: string;
   cfg: WidgetConfig;
-  /** Mask selectors already include the privacy-mode field masks when that is on. */
+  manualFieldMasking: boolean;
+  draftKey: string;
   capture: CaptureCfg;
   branding: Branding;
   /** Where focus goes back to when the report closes. */
@@ -251,20 +252,20 @@ export class BugReport {
 
   /** Entry point: offer to resume a saved draft, otherwise capture the visible area and open the form. */
   async start() {
-    const draft = await readDraft(this.ctx.project);
+    const draft = await readDraft(this.ctx.draftKey);
     if (draft) {
       const answer = await this.askResume(draft);
       if (answer === "cancel" || this.closed) return;
       if (answer === "resume") return this.restore(draft);
-      await drafts.del(this.ctx.project).catch(ignoreDraftError);
+      await drafts.del(this.ctx.draftKey).catch(ignoreDraftError);
     }
     if (this.ctx.fromError) this.title.value = this.ctx.fromError.message.slice(0, 200);
     this.ctx.root.style.visibility = "hidden"; // the launcher must not flash into the first frame
-    // The editor isn't needed until the screenshot is there: it downloads while SnapDOM works.
+    // Load the editor and capture script in parallel.
     const editor = this.loadEd();
     const shots = this.loadShots();
     try {
-      this.mod = await loadModule(this.ctx.assets);
+      this.mod = await this.loadCapture(editor);
       const at = geometryOf("visible");
       this.base = await timeout(
         this.mod.capture("visible", this.ctx.capture.maskSelectors, undefined, this.quality),
@@ -276,10 +277,21 @@ export class BugReport {
     } catch (err) {
       console.warn("[pinwren] screenshot failed:", err);
       this.state = "failed";
+      if (this.ctx.manualFieldMasking) await shots;
     } finally {
       this.ctx.root.style.visibility = "";
     }
     if (!this.closed) this.build();
+  }
+
+  private async loadCapture(editor: Promise<void>) {
+    const mod = await loadModule(this.ctx.assets);
+    // A manual capture needs the Hide tool, including for additional screenshots.
+    if (this.ctx.manualFieldMasking) {
+      await editor;
+      if (!this.Ed) throw new Error("The annotation editor didn't load");
+    }
+    return mod;
   }
 
   /** The console/network buffers, plus the error the visitor chose to report (even if console capture is off). */
@@ -385,7 +397,7 @@ export class BugReport {
     const editor = this.loadEd();
     const shots = this.loadShots();
     try {
-      this.mod = await loadModule(this.ctx.assets);
+      this.mod = await this.loadCapture(editor);
       await Promise.all([editor, shots]);
       if (d.screenshot) {
         this.base = await toCanvas(d.screenshot);
@@ -394,6 +406,7 @@ export class BugReport {
       this.state = this.base ? "ready" : "none";
     } catch {
       this.state = d.screenshot ? "failed" : "none";
+      if (this.ctx.manualFieldMasking) await shots;
     }
     if (!this.closed) this.build(d.shapes);
   }
@@ -525,7 +538,20 @@ export class BugReport {
                     draggable: "false",
                   })
                 : h("span", { class: "side-ico" }, icon(ICONS.bug)),
-              h("span", { class: "grow" }, h("b", {}, t("reportBug")), h("small", {}, t("reportIntro"))),
+              h(
+                "span",
+                { class: "grow" },
+                h("b", {}, t("reportBug")),
+                h(
+                  "small",
+                  {},
+                  ctx.manualFieldMasking
+                    ? this.mod
+                      ? t("manualMaskIntro", { tool: t("toolBlur") })
+                      : t("noShotNote")
+                    : t("reportIntro"),
+                ),
+              ),
             ),
             h(
               "div",
@@ -674,7 +700,7 @@ export class BugReport {
           { class: "note fail" },
           h("span", { class: "note-ico" }, icon(I.alert)),
           h("b", {}, t("capFailed")),
-          h("span", {}, t("capFailedSub")),
+          (!this.ctx.manualFieldMasking || share) && h("span", {}, t("capFailedSub")),
           h(
             "div",
             { class: "row" },
@@ -1179,7 +1205,7 @@ export class BugReport {
   private async saveDraft() {
     clearTimeout(this.saveTimer);
     if (this.sending) return;
-    if (!this.hasContent()) return drafts.del(this.ctx.project).catch(ignoreDraftError);
+    if (!this.hasContent()) return drafts.del(this.ctx.draftKey).catch(ignoreDraftError);
     if (!this.baseUrl && this.base) {
       try {
         const webp = this.base.toDataURL("image/webp", 0.85);
@@ -1200,7 +1226,7 @@ export class BugReport {
       attachments: this.attachments,
       fields: this.F?.read(),
     };
-    await drafts.set(this.ctx.project, draft).catch(ignoreDraftError);
+    await drafts.set(this.ctx.draftKey, draft).catch(ignoreDraftError);
   }
 
   // --- Sending ------------------------------------------------------------------------------------
@@ -1275,7 +1301,7 @@ export class BugReport {
     };
     try {
       const { feedback } = await this.ctx.submit(payload);
-      await drafts.del(this.ctx.project).catch(ignoreDraftError);
+      await drafts.del(this.ctx.draftKey).catch(ignoreDraftError);
       this.close(false);
       this.ctx.toast(t("bugSent", { n: feedback.number }));
       this.ctx.sent(feedback.id, feedback.number, feedback.reporterToken);
@@ -1283,7 +1309,7 @@ export class BugReport {
       if (isRetryable(err)) {
         // Offline or the server is struggling: keep it and send it later with the same clientId.
         await this.ctx.queue(this.clientId, payload);
-        await drafts.del(this.ctx.project).catch(ignoreDraftError);
+        await drafts.del(this.ctx.draftKey).catch(ignoreDraftError);
         this.close(false);
         this.ctx.toast(t("queuedToast"));
         return;

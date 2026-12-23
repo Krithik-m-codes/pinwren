@@ -59,6 +59,7 @@ describe("<Pinwren>", () => {
         endpoint="https://fb.example.com"
         locale="fr"
         forceShow
+        manualFieldMasking
         urlPattern="/product/:id"
         user={{ id: "u1", name: "Maria", email: "m@example.com" }}
         userSignature={SIG}
@@ -76,6 +77,7 @@ describe("<Pinwren>", () => {
         endpoint: "https://fb.example.com",
         locale: "fr",
         forceShow: true,
+        manualFieldMasking: true,
       }),
     );
     const order = (fn: Fn) => fn.mock.invocationCallOrder[0] ?? 0;

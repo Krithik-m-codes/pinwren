@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "Marca el problema en la captura y cuéntanos qué pasó.",
+  manualMaskIntro: "Los campos son visibles. Usa «{tool}» para cubrir los datos sensibles antes de enviar.",
   titleLabel: "Título",
   titlePlaceholder: "Título breve (opcional)",
   describe: "Describe el error",

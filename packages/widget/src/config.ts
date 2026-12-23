@@ -28,7 +28,7 @@ export type WidgetConfig = {
   consent: { enabled: boolean; text: string | null; privacyUrl: string | null };
   /** F-016: custom buttons in the thread card. The widget only ever renders `link` + `everyone`. */
   panelActions: PanelAction[];
-  /** F-021: mask every text field in screenshots, no performance metadata, coarse user agent. */
+  /** F-021: mask text fields by default, no performance metadata, coarse user agent. */
   privacyMode: boolean;
   /** Offer a bug report when the page throws an uncaught error (off by default). */
   errorPrompt: boolean;

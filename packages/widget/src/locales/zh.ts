@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "在截图上标出问题，然后告诉我们发生了什么。",
+  manualMaskIntro: "字段内容可见。发送前请用“{tool}”遮盖敏感信息。",
   titleLabel: "标题",
   titlePlaceholder: "简短标题（可选）",
   describe: "描述问题",

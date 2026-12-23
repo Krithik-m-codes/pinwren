@@ -19,7 +19,7 @@ to [session replay](/docs/widget/bug-reports#session-replay).
 | Payment card fields | Always — anything with `autocomplete="cc-…"`.                                                                |
 | Elements you mark   | Always — add `data-pinwren-mask` to an element; its whole subtree is blocked out.                            |
 | Project selectors   | The project's `capture.maskSelectors`: up to 50 CSS selectors, set on the Capture tab (**Masked elements**). |
-| Every text field    | In privacy mode — inputs, textareas, selects and `contenteditable` regions.                                  |
+| Every text field    | By default in privacy mode for inputs, textareas, selects and editable content.                              |
 
 ```html
 <div class="account-summary" data-pinwren-mask>Jane Doe · IBAN DE89 3704 0044 0532 0130 00</div>
@@ -37,6 +37,14 @@ own UI is always left out.
   comment, or the page URL and element text recorded with a pin's anchor. Keep secrets out of URLs.
 </Callout>
 
+## Manual field masking
+
+In privacy mode, use `manualFieldMasking: true` or `data-manual-field-masking="true"` only on test pages
+where field values may appear in bug reports. Reporters can use **Hide** to pixelate selected areas.
+Passwords, card fields, project selectors and `data-pinwren-mask` stay masked. Automatic comment
+screenshots and replay keep their existing rules. Local drafts can contain the original image.
+Manual and automatic drafts are stored separately.
+
 ## Privacy mode
 
 Turn on **Privacy mode** on the project's **Privacy & data** tab (the **EU privacy mode** card) for pages that show personal data (customer
@@ -44,7 +52,7 @@ portals, health or finance apps, anything under GDPR scrutiny). It changes both 
 
 **In the widget**
 
-- every text field is masked in screenshots, on top of the built-in masks;
+- ordinary fields are masked by default in addition to the built-in masks (see [manual field masking](#manual-field-masking));
 - no page-timing metadata is sent;
 - the user agent is reduced to the browser and OS families (“Chrome on Windows”) — no versions, no device
   model; time zone and referrer are left out;

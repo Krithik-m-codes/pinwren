@@ -29,6 +29,7 @@ dashboard. The page's origin must be in the project's allowed origins.
 | `data-force-show`                   | Show the widget even where the project's visibility rules would hide it           |
 | `data-nonce`                        | CSP nonce for the scripts the widget adds                                         |
 | `data-allow-replay-in-privacy-mode` | Keep session replay on in privacy mode (you are responsible for consent)          |
+| `data-manual-field-masking`         | Set to `"true"` for manual masking of ordinary fields in bug reports              |
 
 ### npm
 
@@ -52,17 +53,17 @@ function in the browser. For React and Next.js use [`@pinwren/react`](https://ww
 
 ## API
 
-| Call                             | What it does                                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init(options)`                  | Start the widget (once per page). Options: `projectKey`, `endpoint`, `accent`, `locale`, `urlPattern`, `forceShow`, `allowReplayInPrivacyMode`, `nonce` |
-| `open(mode?)`                    | Open the menu, or `"comment"`, `"bug"`, `"panel"` or `"page"` (a comment on the whole page) directly                                                    |
-| `close()`                        | Close whatever is open                                                                                                                                  |
-| `identify(user, { signature? })` | Pre-fill the reporter from your app; `null` forgets them                                                                                                |
-| `setPageScope({ urlPattern })`   | Change the page scope (`null` clears it); the pins on the page are re-listed                                                                            |
-| `setMetadata(object)`            | Context (plain JSON object, ≤ 14 KB) sent with every report and comment; `null` clears it                                                               |
-| `show()` / `hide()`              | Show or hide the widget, overriding the project's visibility mode                                                                                       |
-| `on(event, handler)`             | `open`, `close`, `submit` (`{ id, number, kind }`), `error` (`{ message }`), `ready`. Returns unsubscribe                                               |
-| `destroy()`                      | Remove everything: UI, listeners, console/network wrappers, session replay                                                                              |
+| Call                             | What it does                                                                                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init(options)`                  | Start the widget (once per page). Options: `projectKey`, `endpoint`, `accent`, `locale`, `urlPattern`, `forceShow`, `allowReplayInPrivacyMode`, `manualFieldMasking`, `nonce` |
+| `open(mode?)`                    | Open the menu, or `"comment"`, `"bug"`, `"panel"` or `"page"` (a comment on the whole page) directly                                                                          |
+| `close()`                        | Close whatever is open                                                                                                                                                        |
+| `identify(user, { signature? })` | Pre-fill the reporter from your app; `null` forgets them                                                                                                                      |
+| `setPageScope({ urlPattern })`   | Change the page scope (`null` clears it); the pins on the page are re-listed                                                                                                  |
+| `setMetadata(object)`            | Context (plain JSON object, ≤ 14 KB) sent with every report and comment; `null` clears it                                                                                     |
+| `show()` / `hide()`              | Show or hide the widget, overriding the project's visibility mode                                                                                                             |
+| `on(event, handler)`             | `open`, `close`, `submit` (`{ id, number, kind }`), `error` (`{ message }`), `ready`. Returns unsubscribe                                                                     |
+| `destroy()`                      | Remove everything: UI, listeners, console/network wrappers, session replay                                                                                                    |
 
 With the script tag, the same functions are on `window.Pinwren`; calls made before the script has loaded can
 be queued as `window.Pinwren = { q: [["identify", user], ["open", "bug"]] }`.
@@ -88,6 +89,14 @@ Set in the dashboard (**Widget › Visibility**); `forceShow` overrides both:
   `.local`, `.test`, `.internal`, and `staging`, `stage`, `preview` or `dev` subdomains (`dev.example.com`,
   `preview-42.example.com` — but `example.dev` is production). Everything else is production.
 - **Minimum viewport width** hides it on narrower windows (it comes back when the window grows).
+
+## Screenshot masking
+
+In privacy mode, use `manualFieldMasking: true` or `data-manual-field-masking="true"` only on test pages
+where field values may appear in bug reports. Reporters can use **Hide** to pixelate selected areas.
+Passwords, card fields, project selectors and `data-pinwren-mask` stay masked. Automatic comment
+screenshots and replay keep their existing rules. Local drafts can contain the original image.
+Manual and automatic drafts are stored separately.
 
 ## Session replay
 
