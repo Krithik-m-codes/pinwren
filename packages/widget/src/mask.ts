@@ -15,6 +15,15 @@ export const PRIVACY_MASKS = [
   '[contenteditable]:not([contenteditable="false"])',
 ];
 
+// Without visibility information, omit collapsed content but keep any privacy mask.
+export function hiddenInDetails(el: Element): boolean | undefined {
+  if (!el.closest("details:not([open]) > :not(summary), details:not([open]) > summary ~ summary"))
+    return false;
+  if (typeof el.checkVisibility !== "function") return undefined;
+  // A boxless wrapper can still have visible children.
+  return !el.checkVisibility() && getComputedStyle(el).display !== "contents";
+}
+
 export const BLOCK_FILL = "#a1a1aa";
 
 /**
@@ -52,6 +61,7 @@ export function maskedRects(selectors: readonly string[], root: ParentNode = doc
     }
     for (const el of found) {
       if (seen.has(el) || el.closest("pinwren-root, [data-pinwren-ignore]")) continue;
+      if (hiddenInDetails(el)) continue;
       seen.add(el);
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0)
@@ -66,6 +76,8 @@ export function paintBlocks(canvas: HTMLCanvasElement, blocks: readonly Rect[]) 
   const ctx = canvas.getContext("2d");
   if (!ctx || !blocks.length) return;
   ctx.save();
+  // Block coordinates are already in canvas pixels.
+  ctx.resetTransform();
   ctx.fillStyle = BLOCK_FILL;
   for (const b of blocks) ctx.fillRect(b.left, b.top, b.width, b.height);
   ctx.restore();

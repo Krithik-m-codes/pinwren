@@ -50,7 +50,7 @@ in the report modal header. Org-level branding for the dashboard and emails (nam
 
 `WidgetConfig.privacyMode: boolean` (default `false`). When true the server also forces `consent.enabled = true`
 and `capture.console` to `"errors"` at most, and the widget must: mask **all** text inputs and textareas in
-screenshots (draw solid blocks — see §4), skip `metadata.performance`, and not send `navigator.userAgent` beyond
+screenshots by default (see §4), skip `metadata.performance`, and not send `navigator.userAgent` beyond
 browser/OS family. The server truncates stored IPs and disables outbound update checks/telemetry.
 Server side (built): `/w/config` already returns the forced values (`consent.enabled: true`, `capture.console` ≤
 `"errors"`), and ingest re-applies the rules for older widgets (drops non-error console entries and
@@ -60,6 +60,12 @@ Server side (built): `/w/config` already returns the forced values (`consent.ena
 
 Masked elements (built-ins, `data-pinwren-mask`, `capture.maskSelectors`, privacy mode inputs) must appear in
 screenshots as solid neutral blocks of the element's size, not blank space. `[data-pinwren-ignore]` stays removed.
+
+In privacy mode, use `manualFieldMasking: true` or `data-manual-field-masking="true"` only on test pages
+where field values may appear in bug reports. Reporters can use **Hide** to pixelate selected areas.
+Passwords, card fields, project selectors and `data-pinwren-mask` stay masked. Automatic comment
+screenshots and replay keep their existing rules. Local drafts can contain the original image.
+Manual and automatic drafts are stored separately.
 
 ## 5. Export (F-018)
 

@@ -102,6 +102,7 @@ const init = safe((o: PinwrenOptions) => {
     forceShow: o.forceShow === true,
     urlPattern: scope,
     allowReplayInPrivacyMode: o.allowReplayInPrivacyMode === true,
+    manualFieldMasking: o.manualFieldMasking === true,
     theme: o.theme,
     emit,
     identity,
@@ -182,7 +183,7 @@ for (const c of queued) {
 const key = script?.dataset.project;
 if (script && key) {
   const d = script.dataset;
-  // A bare attribute (value "") counts as on; only "false" turns it off.
+  // Manual field masking requires an explicit "true". Other flags allow a bare attribute.
   const flag = (v: string | undefined) => v !== undefined && v !== "false";
   const start = () => {
     init({
@@ -193,6 +194,7 @@ if (script && key) {
       urlPattern: d.urlPattern,
       forceShow: flag(d.forceShow),
       allowReplayInPrivacyMode: flag(d.allowReplayInPrivacyMode),
+      manualFieldMasking: d.manualFieldMasking === "true",
       theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
     });
   };

@@ -148,6 +148,7 @@ export default {
 
   // Bug report
   reportIntro: "Markeer het probleem op de screenshot en vertel ons wat er gebeurde.",
+  manualMaskIntro: "De veldinhoud is zichtbaar. Dek gevoelige gegevens vóór het verzenden af met ‘{tool}’.",
   titleLabel: "Titel",
   titlePlaceholder: "Korte titel (optioneel)",
   describe: "Beschrijf de bug",

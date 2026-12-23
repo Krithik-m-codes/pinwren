@@ -72,6 +72,8 @@ export type WidgetOptions = {
   urlPattern?: string | undefined;
   /** Privacy mode turns session replay off unless the host sets this. */
   allowReplayInPrivacyMode?: boolean | undefined;
+  /** In bug reports, let reporters hide ordinary fields manually. Explicit and built-in masks still apply. */
+  manualFieldMasking?: boolean | undefined;
   /** Light or dark UI; "auto" (the default) follows the visitor's system. */
   theme?: "light" | "dark" | "auto" | undefined;
   /** `Pinwren.setMetadata` called before init (wave-5 §3.3). */
@@ -172,6 +174,15 @@ export class PinwrenWidget {
   private outbox: Outbox<FeedbackPayload, Created> | null = null;
   private queued = 0;
   private draftWaiting = false;
+
+  private get manualFieldMasking() {
+    return this.cfg.privacyMode && this.opts.manualFieldMasking === true;
+  }
+
+  private get draftKey() {
+    return this.manualFieldMasking ? "manual:" + this.opts.projectKey : this.opts.projectKey;
+  }
+
   /** Host context from `Pinwren.setMetadata`, merged into every report and comment (wave-5 §3.3). */
   private metadata: Record<string, unknown> | null = null;
   /**
@@ -307,7 +318,7 @@ export class PinwrenWidget {
 
     this.buildLauncher();
     this.startOutbox();
-    void hasDraft(this.opts.projectKey).then((d) => {
+    void hasDraft(this.draftKey).then((d) => {
       this.draftWaiting = d;
     });
     await this.loadPins();
@@ -1592,9 +1603,10 @@ export class PinwrenWidget {
     }
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- destroy() can run during the await above
     if (want !== this.reportWant || this.destroyed || this.modalClose) return;
-    const masks = this.cfg.privacyMode
-      ? [...this.capture.maskSelectors, ...PRIVACY_MASKS]
-      : this.capture.maskSelectors;
+    const masks =
+      this.cfg.privacyMode && !this.manualFieldMasking
+        ? [...this.capture.maskSelectors, ...PRIVACY_MASKS]
+        : this.capture.maskSelectors;
     const report = new mod.BugReport({
       host: this.host,
       root: this.root,
@@ -1602,6 +1614,8 @@ export class PinwrenWidget {
       project: this.opts.projectKey,
       cfg: this.cfg,
       capture: { ...this.capture, maskSelectors: masks },
+      manualFieldMasking: this.manualFieldMasking,
+      draftKey: this.draftKey,
       branding: this.branding,
       opener: opener && opener !== document.body ? opener : this.launcher,
       identity: this.identity,
@@ -1624,7 +1638,7 @@ export class PinwrenWidget {
       error: (message) => this.emit("error", { message }),
       done: () => {
         this.modalClose = null;
-        void hasDraft(this.opts.projectKey).then((d) => {
+        void hasDraft(this.draftKey).then((d) => {
           this.draftWaiting = d;
         });
         this.idle();

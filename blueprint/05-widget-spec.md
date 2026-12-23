@@ -85,6 +85,7 @@ The re-attach algorithm and scoring live in `packages/anchoring` (framework-free
 ## 6. Capture pipeline
 
 1. **Mask first.** Before capture, apply masking: elements matching `[data-pinwren-mask]`, `input[type=password]`, `[autocomplete^=cc-]`, project-configured selectors → replaced in the clone with a solid block; `[data-pinwren-ignore]` → removed.
+   Privacy mode also masks ordinary fields. For test pages, `manualFieldMasking: true` or `data-manual-field-masking="true"` keeps ordinary fields visible in bug reports. All masks listed above still apply.
 2. **Capture** with SnapDOM (`clip` = viewport by default, element or full page optional), `scale = min(devicePixelRatio, 2)`, WebP 0.85 (PNG fallback).
 3. **Cross-origin images/fonts** that block capture: retry those resources through the server's capture proxy (`/w/proxy?url=` — allowlisted to the project's origins and their declared asset hosts, size-capped, image/font MIME only). If still blocked, render a labelled placeholder rather than failing.
 4. **Fallback**: if SnapDOM throws or exceeds 4 s, offer "Capture with screen share" (`getDisplayMedia`, user-initiated) or "Submit without screenshot".

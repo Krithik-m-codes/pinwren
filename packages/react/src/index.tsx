@@ -74,9 +74,8 @@ const getServerReady = () => false;
 type Callbacks = Pick<PinwrenProps, "onReady" | "onOpen" | "onClose" | "onSubmit" | "onError">;
 
 /**
- * Mounts the Pinwren widget. Changing `projectKey`, `endpoint`, `accent`, `locale`, `forceShow`, `nonce` or
- * `allowReplayInPrivacyMode` re-creates it; `user`, `userSignature`, `urlPattern`, `metadata` and `visible`
- * update it in place.
+ * Mounts the Pinwren widget. Changing `projectKey`, `endpoint`, `accent`, `locale`, `forceShow`, `nonce`,
+ * `allowReplayInPrivacyMode` or `manualFieldMasking` re-creates it. Other props update it in place.
  */
 export function Pinwren(props: PinwrenProps): null {
   const {
@@ -86,6 +85,7 @@ export function Pinwren(props: PinwrenProps): null {
     locale,
     forceShow,
     allowReplayInPrivacyMode,
+    manualFieldMasking,
     nonce,
     urlPattern,
     user,
@@ -153,12 +153,21 @@ export function Pinwren(props: PinwrenProps): null {
   }, [visible]);
 
   useEffect(() => {
-    init({ projectKey, endpoint, accent, locale, forceShow, allowReplayInPrivacyMode, nonce });
+    init({
+      projectKey,
+      endpoint,
+      accent,
+      locale,
+      forceShow,
+      allowReplayInPrivacyMode,
+      manualFieldMasking,
+      nonce,
+    });
     return () => {
       setReady(false);
       destroy();
     };
-  }, [projectKey, endpoint, accent, locale, forceShow, allowReplayInPrivacyMode, nonce]);
+  }, [projectKey, endpoint, accent, locale, forceShow, allowReplayInPrivacyMode, manualFieldMasking, nonce]);
 
   return null;
 }

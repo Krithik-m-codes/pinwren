@@ -57,12 +57,13 @@ export function ReportButton() {
 | `accent`                                              | `string`                         | Launcher colour (hex)                                                                                         |
 | `forceShow`                                           | `boolean`                        | Ignore the project's visibility rules                                                                         |
 | `allowReplayInPrivacyMode`                            | `boolean`                        | Keep session replay on in privacy mode                                                                        |
+| `manualFieldMasking`                                  | `boolean`                        | In privacy mode, show ordinary fields in bug reports for manual redaction. For test pages only.               |
 | `nonce`                                               | `string`                         | CSP nonce for the widget's scripts                                                                            |
 | `metadata`                                            | `object \| null`                 | Context sent with every report and comment (plain JSON, ≤ 14 KB); compared by value                           |
 | `visible`                                             | `boolean`                        | `true` shows, `false` hides the widget whatever the visibility mode; leave out to let the mode decide         |
 | `onReady`, `onOpen`, `onClose`, `onSubmit`, `onError` | callbacks                        | Widget events; the latest function is always called                                                           |
 
-Changing `projectKey`, `endpoint`, `locale`, `accent`, `forceShow`, `nonce` or `allowReplayInPrivacyMode`
+Changing `projectKey`, `endpoint`, `locale`, `accent`, `forceShow`, `nonce`, `allowReplayInPrivacyMode` or `manualFieldMasking`
 re-creates the widget; `user`, `userSignature`, `urlPattern`, `metadata` and `visible` update it in place.
 
 ## `usePinwren()`
