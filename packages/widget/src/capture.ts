@@ -2,7 +2,7 @@
 // someone reports a bug, so SnapDOM never weighs on the page otherwise (blueprint 05 §2, §6). The annotation
 // editor is a separate chunk (widget-editor.js, wave-4 §7) that downloads alongside it.
 import { snapdom } from "@zumer/snapdom";
-import { blockGeometry, MASKS, maskedRects, paintBlocks, type Rect } from "./mask";
+import { blockGeometry, hiddenInDetails, MASKS, maskedRects, paintBlocks, type Rect } from "./mask";
 import { QUALITY, type Quality } from "./quality";
 
 export type CaptureMode = "visible" | "full" | "element";
@@ -43,11 +43,14 @@ async function capture(
   const masked = [...MASKS, ...masks];
   // Measured before the (async) capture so the blocks match the frame SnapDOM clones.
   const rects = maskedRects(masked);
+  // SnapDOM moves fixed descendants out of closed details during viewport capture.
+  const exclude: (string | ((el: Element) => boolean))[] = [...HIDE, ...masked];
+  if (document.querySelector("details:not([open])")) exclude.push((el) => hiddenInDetails(el) ?? true);
   const result = await snapdom(target, {
     clip: mode === "visible" ? "viewport" : null,
     scale,
     backgroundColor: backgroundOf(target === document.documentElement ? document.body : target),
-    exclude: [...HIDE, ...masked],
+    exclude,
     excludeMode: "hide",
     embedFonts: true,
   });

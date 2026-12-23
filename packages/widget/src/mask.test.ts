@@ -49,6 +49,16 @@ describe("blockGeometry", () => {
 });
 
 describe("maskedRects", () => {
+  it("keeps masks inside closed details when visibility is unknown", () => {
+    const root = document.createElement("div");
+    root.innerHTML = "<details><summary>Options</summary><input></details>";
+    const input = root.querySelector("input");
+    if (!input) throw new Error("Missing input");
+    Object.defineProperty(input, "checkVisibility", { value: undefined });
+    vi.spyOn(input, "getBoundingClientRect").mockReturnValue(new DOMRect(2, 4, 16, 12));
+    expect(maskedRects(["input"], root)).toEqual([{ left: 2, top: 4, width: 16, height: 12 }]);
+  });
+
   it("finds built-in and privacy masks, skipping ignored subtrees and bad selectors", () => {
     document.body.innerHTML = `
       <input id="name"><input type="checkbox" id="cb"><input type="hidden" id="hid"><textarea id="ta"></textarea>
