@@ -49,6 +49,7 @@ async function capture(
   const result = await snapdom(target, {
     clip: mode === "visible" ? "viewport" : null,
     scale,
+    dpr: 1, // scale already includes the device pixel ratio.
     backgroundColor: backgroundOf(target === document.documentElement ? document.body : target),
     exclude,
     excludeMode: "hide",

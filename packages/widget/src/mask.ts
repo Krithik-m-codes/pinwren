@@ -76,6 +76,8 @@ export function paintBlocks(canvas: HTMLCanvasElement, blocks: readonly Rect[]) 
   const ctx = canvas.getContext("2d");
   if (!ctx || !blocks.length) return;
   ctx.save();
+  // Block coordinates are already in canvas pixels.
+  ctx.resetTransform();
   ctx.fillStyle = BLOCK_FILL;
   for (const b of blocks) ctx.fillRect(b.left, b.top, b.width, b.height);
   ctx.restore();
