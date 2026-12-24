@@ -1,7 +1,7 @@
 # Pinwren — single self-hostable image: dashboard, API, widget bundles, migrations.
 #   docker build -f docker/Dockerfile -t pinwren .
 # Base images are pinned by digest (tag kept for readability); Dependabot's docker updates refresh it.
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS base
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS base
 RUN corepack enable
 WORKDIR /repo
 
@@ -33,7 +33,7 @@ RUN if [ "$PINWREN_RELEASE" = "1" ]; then node docker/check-release-keys.mjs; fi
 RUN pnpm --filter @pinwren/widget build && pnpm --filter @pinwren/web build
 
 # --- runtime ---------------------------------------------------------------------------------------------
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runtime
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
